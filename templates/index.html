@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Klasifikasi Batik Nitik</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      animation: moveBackground 10s linear infinite;
+    }
+
+    @keyframes moveBackground {
+      0% { transform: translateX(-100%) translateY(-100%); }
+      100% { transform: translateX(100%) translateY(100%); }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 800px; /* Sudah sesuai */
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center; /* Tambahan: agar semua child di tengah */
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+      border-radius: 2px;
+      animation: colorShift 3s ease-in-out infinite;
+    }
+
+    @keyframes colorShift {
+      0%, 100% { background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3); }
+      50% { background: linear-gradient(90deg, #ff9ff3, #ff6b6b, #feca57, #48dbfb); }
+    }
+
+    .main-title {
+      font-size: 3.0rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      position: relative;
+      animation: titleGlow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      0% { text-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+      100% { text-shadow: 0 4px 30px rgba(255,255,255,0.5); }
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: rgba(255,255,255,0.9);
+      font-weight: 300;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Upload Card */
+    .upload-card {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .upload-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .upload-card:hover::before {
+      left: 100%;
+    }
+
+    .upload-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    }
+
+    /* Upload Area */
+    .upload-area {
+      position: relative;
+      border: 3px dashed #ddd;
+      border-radius: 20px;
+      padding: 20px 5px;
+      text-align: center;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .upload-area::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .upload-area:hover::before {
+      transform: translateX(100%);
+    }
+
+    .upload-area.dragover {
+      border-color: #3498db;
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      transform: scale(1.02);
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      color: #3498db;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+
+    .upload-text {
+      font-size: 1.2rem;
+      color: #555;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .upload-subtext {
+      font-size: 0.9rem;
+      color: #888;
+      font-weight: 300;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* Preview Image */
+    .preview-container {
+      margin: 30px 0;
+      text-align: center;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #previewImage {
+      max-width: 200px; /* Dikecilkan */
+      max-height: 200px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      display: none;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    #previewImage:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+
+    .preview-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      border-radius: 15px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .preview-container:hover .preview-overlay {
+      opacity: 0.2;
+    }
+
+    /* Button */
+    .classify-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 200px;
+    }
+
+    .classify-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .classify-btn:hover::before {
+      left: 100%;
+    }
+
+    .classify-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+    }
+
+    .classify-btn:active {
+      transform: translateY(0);
+    }
+
+    .classify-btn.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: none;
+      margin-left: 10px;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Results */
+    .results-container {
+      margin-top: 20px;
+      animation: slideInUp 0.5s ease-out;
+    }
+
+    @keyframes slideInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-card {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-status {
+      font-size: 1.3rem;
+      font-weight: 600;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .batik-nitik {
+      background: linear-gradient(135deg, #d5f4e6 0%, #a8e6cf 100%);
+      color: #27ae60;
+      border: 2px solid #27ae60;
+      box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+    }
+
+    .not-batik {
+      background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+      color: #e17055;
+      border: 2px solid #e17055;
+      box-shadow: 0 8px 25px rgba(225, 112, 85, 0.3);
+    }
+
+    .confidence-meter {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confidence-bar {
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+      border-radius: 4px;
+      transition: width 1s ease;
+      position: relative;
+    }
+
+    .confidence-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .confidence-text {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      max-width: 400px;
+    }
+
+    .flash-message {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+      animation: slideInRight 0.5s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes slideInRight {
+      0% {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .flash-message::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: rgba(255,255,255,0.5);
+      animation: progress 5s linear forwards;
+    }
+
+    @keyframes progress {
+      0% { height: 100%; }
+      100% { height: 0%; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+
+      .main-title {
+        font-size: 2.5rem;
+      }
+
+      .upload-card {
+        padding: 30px 20px;
+      }
+
+      .upload-area {
+        padding: 40px 20px;
+      }
+
+      .classify-btn {
+        width: 100%;
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-title {
+        font-size: 2rem;
+      }
+
+      .upload-icon {
+        font-size: 3rem;
+      }
+
+      .upload-text {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation"></div>
+  
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <div class="header">
+      <h1 class="main-title">Klasifikasi Batik Nitik</h1>
+      <p class="subtitle">Analisis Cerdas untuk Identifikasi Pola Batik Nitik</p>
+    </div>
+
+    <div class="upload-card">
+      <form id="uploadForm" method="post" enctype="multipart/form-data">
+        <div class="upload-area" id="dropArea">
+          <div class="upload-icon">📸</div>
+          <div class="upload-text">Drag & Drop gambar batik di sini</div>
+          <div class="upload-subtext">atau klik untuk memilih file</div>
+        </div>
+        <input type="file" id="fileInput" name="file" accept="image/*" required>
+
+        <div class="preview-container">
+          <img id="previewImage" />
+          <div class="preview-overlay"></div>
+        </div>
+
+        <div style="text-align: center;">
+          <button type="submit" class="classify-btn" id="submitBtn">
+            <span id="btnText">🔍 Analisis Sekarang</span>
+            <div class="spinner" id="spinner"></div>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% if predicted_class is not none %}
+      <div class="results-container">
+        <div class="result-card">
+          <div class="result-status {% if 'Tidak termasuk batik nitik' in predicted_class %}not-batik{% else %}batik-nitik{% endif %}">
+            {% if 'Tidak termasuk batik nitik' in predicted_class %}
+              🚫 {{ predicted_class }}
+            {% else %}
+              ✅ Terdeteksi sebagai: {{ predicted_class }}
+            {% endif %}
+          </div>
+          
+          {% if confidence_score %}
+            <div class="confidence-meter">
+              <div style="font-weight: 600; color: #555; margin-bottom: 10px;">
+                📊 Tingkat Kepercayaan
+              </div>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ confidence_score * 100 }}%"></div>
+              </div>
+              <div class="confidence-text">
+                {{ "%.1f"|format(confidence_score * 100) }}% confidence
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Flash Messages -->
+  <div class="flash-messages">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash-message">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <script>
+    // Create floating particles
+    function createParticles() {
+      const particles = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        particles.appendChild(particle);
+      }
+    }
+
+    // Drag and Drop functionality
+    const dropArea = document.getElementById("dropArea");
+    const fileInput = document.getElementById("fileInput");
+    const previewImage = document.getElementById("previewImage");
+    const submitBtn = document.getElementById("submitBtn");
+    const spinner = document.getElementById("spinner");
+    const btnText = document.getElementById("btnText");
+
+    dropArea.addEventListener("click", (e) => {
+      e.preventDefault();
+      fileInput.click();
+    });
+    
+    fileInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) {
+        showPreview(this.files[0]);
+      }
+    });
+
+    dropArea.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropArea.classList.add("dragover");
+    });
+    
+    dropArea.addEventListener("dragleave", () => {
+      dropArea.classList.remove("dragover");
+    });
+    
+    dropArea.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropArea.classList.remove("dragover");
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        fileInput.files = files;
+        showPreview(files[0]);
+      }
+    });
+
+    function showPreview(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImage.src = e.target.result;
+        previewImage.style.display = "block";
+        
+        // Animate the preview appearance
+        previewImage.style.opacity = "0";
+        previewImage.style.transform = "scale(0.8)";
+        
+        setTimeout(() => {
+          previewImage.style.transition = "all 0.3s ease";
+          previewImage.style.opacity = "1";
+          previewImage.style.transform = "scale(1)";
+        }, 100);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Form submission with loading state
+    document.getElementById("uploadForm").addEventListener("submit", function() {
+      submitBtn.classList.add("loading");
+      submitBtn.disabled = true;
+      btnText.textContent = "Menganalisis...";
+      spinner.style.display = "inline-block";
+    });
+
+    // Show uploaded image on page load
+    window.addEventListener("DOMContentLoaded", function () {
+      createParticles();
+      
+      {% if image_path %}
+        previewImage.src = "{{ url_for('static', filename='uploads/' + image_path) }}";
+        previewImage.style.display = "block";
+      {% endif %}
+    });
+
+    // Auto-hide flash messages
+    setTimeout(() => {
+      const flashMessages = document.querySelectorAll('.flash-message');
+      flashMessages.forEach(msg => {
+        msg.style.animation = 'slideInRight 0.5s ease-out reverse';
+        setTimeout(() => msg.remove(), 500);
+      });
+    }, 5000);
+  </script>
+</body>
+</html>
